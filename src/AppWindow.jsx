@@ -1,7 +1,8 @@
 // The window frame, including dragging.
 import { useRef } from "react";
 
-export default function AppWindow({ win, title, onFocus, onClose, onUpdate, children }) {
+export default function AppWindow({ win, app, onFocus, onClose, onUpdate, children }) {
+  const { title, width, height } = app;
   const grab = useRef(null); // where on the title bar the pointer grabbed
 
   const startDrag = (e) => {
@@ -23,7 +24,7 @@ export default function AppWindow({ win, title, onFocus, onClose, onUpdate, chil
   return (
     <section
       className={`window ${win.maximized ? "maximized" : ""}`}
-      style={{ left: win.x, top: win.y, zIndex: win.z }}
+      style={{ left: win.x, top: win.y, zIndex: win.z, width, height }}
       hidden={win.minimized}
       aria-label={title}
       onPointerDown={onFocus}
@@ -35,16 +36,16 @@ export default function AppWindow({ win, title, onFocus, onClose, onUpdate, chil
         onPointerUp={stopDrag}
         onPointerCancel={stopDrag}
       >
-        <span>{title}</span>
-        <div>
-          <button aria-label={`Minimize ${title}`} onClick={() => onUpdate({ minimized: true })}>–</button>
+        <div className="lights">
+          <button className="close" aria-label={`Close ${title}`} onClick={onClose}>×</button>
+          <button className="minimize" aria-label={`Minimize ${title}`} onClick={() => onUpdate({ minimized: true })}>–</button>
           <button
             className="maximize"
             aria-label={`${win.maximized ? "Restore" : "Maximize"} ${title}`}
             onClick={() => onUpdate({ maximized: !win.maximized })}
-          >□</button>
-          <button aria-label={`Close ${title}`} onClick={onClose}>×</button>
+          >+</button>
         </div>
+        <span>{title}</span>
       </header>
       <div className="content">{children}</div>
     </section>
