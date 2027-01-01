@@ -1,5 +1,5 @@
-// The window manager.
-// One array describes every open window.
+// The window manager
+// One array describes every open window
 import { useCallback, useEffect, useState } from "react";
 import { apps } from "./apps";
 
@@ -12,12 +12,14 @@ function bringToFront(windows, id) {
   if (windows.some((w) => w.id === id)) {
     return windows.map((w) => (w.id === id ? { ...w, z, minimized: false } : w));
   }
-  const offset = windows.length * 32;
-  return [...windows, { id, z, x: 150 + offset, y: 70 + offset, minimized: false, maximized: false }];
+  // Start centered, then step down and right for each window already open.
+  const offset = windows.length * 28;
+  const x = Math.max(0, (window.innerWidth - apps[id].width) / 2 + offset);
+  return [...windows, { id, z, x, y: 72 + offset, minimized: false, maximized: false }];
 }
 
 function firstWindows() {
-  const start = bringToFront([], "readme");
+  const start = bringToFront([], "about");
   const linked = window.location.hash.slice(1); // "/#projects" opens Projects
   return isApp(linked) ? bringToFront(start, linked) : start;
 }
