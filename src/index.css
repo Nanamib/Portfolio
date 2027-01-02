@@ -1,4 +1,4 @@
-/* Change these variables to restyle everything, match Figma variables. */
+/* Change these variables to restyle everything. They match your Figma variables. */
 .desktop {
   --wallpaper: #dfe7ef; --surface: #ffffff; --bar: #f4f6f9;
   --text: #1c222b; --muted: #5a6573; --line: #d5dce4; --accent: #1f5fbf; --on-accent: #ffffff;
@@ -138,3 +138,6 @@ li { margin-bottom: 8px; }
   .resume iframe { display: none; }
   .phone-only { display: block; padding: 24px; }
 }
+
+/* Apps that run as their own page */
+.app-frame { display: block; width: 100%; height: 100%; border: 0; }

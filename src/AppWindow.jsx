@@ -1,9 +1,21 @@
 // The window frame, including dragging.
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export default function AppWindow({ win, app, onFocus, onClose, onUpdate, children }) {
   const { title, width, height } = app;
   const grab = useRef(null); // where on the title bar the pointer grabbed
+
+  const frame = useRef(null);
+
+  // Clicks inside an iframe never reach React
+  //  The page losing focus to an iframe in this window is how we know to bring the window forward
+  useEffect(() => {
+    const onBlur = () => {
+      if (frame.current.contains(document.activeElement)) onFocus();
+    };
+    window.addEventListener("blur", onBlur);
+    return () => window.removeEventListener("blur", onBlur);
+  }, [onFocus]);
 
   const startDrag = (e) => {
     if (win.maximized || e.target.closest("button")) return;
@@ -23,6 +35,7 @@ export default function AppWindow({ win, app, onFocus, onClose, onUpdate, childr
 
   return (
     <section
+      ref={frame}
       className={`window ${win.maximized ? "maximized" : ""}`}
       style={{ left: win.x, top: win.y, zIndex: win.z, width, height }}
       hidden={win.minimized}
