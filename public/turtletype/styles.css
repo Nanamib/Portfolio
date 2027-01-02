@@ -15,8 +15,9 @@ body{
 }
 
 main{
-    width: 600px;
-    margin: 50px auto;
+    max-width: 600px;
+    margin: 20px auto;
+    padding: 0 16px;
 }
 
 h1{
