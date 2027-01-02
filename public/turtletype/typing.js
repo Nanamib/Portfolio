@@ -25,14 +25,20 @@ window.addEventListener("DOMContentLoaded", function(){
 window.timer = null;
 window.gameStart = null;
 
+// Number(null) is 0, so check for "nothing saved yet" first
+function savedNumber(key){
+    const saved = localStorage.getItem(key);
+    return saved === null ? null : Number(saved);
+}
+
 let bestWPM;
 let worstWPM;
 let prevWPM;
 
 window.addEventListener("DOMContentLoaded", function(){
-    bestWPM = Number(localStorage.getItem("savedBest"));
-    worstWPM = Number(localStorage.getItem("savedWorst"));
-    prevWPM = Number(localStorage.getItem("savedPrev"));
+    bestWPM = savedNumber("savedBest");
+    worstWPM = savedNumber("savedWorst");
+    prevWPM = savedNumber("savedPrev");
 
     if(isNaN(bestWPM)) bestWPM = null;
     if(isNaN(worstWPM)) worstWPM = null;
@@ -113,6 +119,9 @@ function getRawWPM(){
 
 // starts a new game
 function newGame(){
+    // stop the old timer, or it keeps running into the new game
+    clearInterval(window.timer);
+
     // resets the words to be typed to none
     // resets the position of words
     const wordsElement = document.getElementById('words');
@@ -123,11 +132,10 @@ function newGame(){
     const wordsContainer = document.getElementById('words');
     
     for(let i = 0; i < 200; i++){
-        const ranWord = formatWord(randomWord());
-        // Check if the new word is different from the text of the last child element
-        if (!wordsContainer.lastElementChild || ranWord !== wordsContainer.lastElementChild.innerHTML) {
-            wordsContainer.innerHTML += ranWord;
-        }
+        // pick again if this word is the same as the last one
+        let word = randomWord();
+        while (word === wordsContainer.lastElementChild?.textContent) word = randomWord();
+        wordsContainer.insertAdjacentHTML('beforeend', formatWord(word));
     }
 
     // set first word and letter to current
@@ -171,8 +179,9 @@ function gameOver(){
     // set the timer to the wpm by calling getWPM function
     const rawWPM = getRawWPM();
     const netWPM = getNetWPM(rawWPM, accuracy());
-    displayStats(netWPM, accuracy());
+    const lastWPM = prevWPM; // remember it before storeWPM replaces it
     storeWPM(netWPM);
+    displayStats(netWPM, accuracy(), lastWPM);
 
     document.getElementById('info').innerHTML = `Raw WPM: ${rawWPM}`;
     // add the class over to the game
@@ -191,6 +200,7 @@ document.getElementById('game').addEventListener('keydown', ev => {
 
     const isLetter = key.length === 1 && key !== ' ';
     const isSpace = key === ' ';
+    if(isSpace) ev.preventDefault(); // space would scroll the page
     const isBackspace = key === 'Backspace';
     const isFirstLetter = currLetter === currWord.firstChild;
 
@@ -319,8 +329,10 @@ document.getElementById('game').addEventListener('keydown', ev => {
         return; // Exit backspace logic
     }
 
-    //move lines
-    if(currWord.getBoundingClientRect().top > 250){
+    //move lines once the current word reaches the third line of the game box
+    const activeWord = document.querySelector('.word.current');
+    const gameTop = document.getElementById('game').getBoundingClientRect().top;
+    if(activeWord.getBoundingClientRect().top - gameTop > 60){
         const words = document.getElementById('words');
         const margin = parseInt(words.style.marginTop || '0px');
 
@@ -355,9 +367,9 @@ function storeWPM(currWPM){
     }
 }
 
-function displayStats(currWPM, accuracy){
+function displayStats(currWPM, accuracy, lastWPM){
     document.getElementById('currWPM').innerHTML = `Current WPM: ${currWPM}`;
-    document.getElementById('prevWPM').innerHTML = `Previous WPM: ${prevWPM ?? "-"}`;
+    document.getElementById('prevWPM').innerHTML = `Previous WPM: ${lastWPM ?? "-"}`;
     document.getElementById('bestWPM').innerHTML = `Best WPM: ${bestWPM ?? "-"}`;
     document.getElementById('worstWPM').innerHTML = `Worst WPM: ${worstWPM ?? "-"}`;
     document.getElementById('accuracy').innerHTML = `Accuracy: ${accuracy} %`;
