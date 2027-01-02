@@ -1,0 +1,35 @@
+/* The zone is a thin strip until you hover, then grows to cover the dock.
+   It only grows upward from the bottom edge, so the cursor stays inside it. */
+.dock-zone { position: absolute; inset: auto 0 0; height: 14px; z-index: 9999; }
+.dock-zone:hover, .dock-zone:focus-within { height: 100px; }
+
+/* The thin line that hints something is here. */
+.dock-zone::after {
+  content: ""; position: absolute; bottom: 5px; left: 50%; translate: -50%;
+  width: 120px; height: 4px; border-radius: 2px; background: var(--muted); opacity: 0.6;
+}
+.dock-zone:hover::after, .dock-zone:focus-within::after { opacity: 0; }
+
+.dock {
+  position: absolute; bottom: 10px; left: 50%; translate: -50% 110px;
+  display: flex; gap: 4px; padding: 6px; max-width: calc(100vw - 16px); overflow-x: auto;
+  background: var(--bar); border: 1px solid var(--line); border-radius: 16px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16); transition: translate 200ms ease-out;
+}
+.dock-zone:hover .dock, .dock-zone:focus-within .dock { translate: -50% 0; }
+
+.dock button {
+  display: grid; justify-items: center; gap: 2px; padding: 6px 10px; border-radius: 10px;
+  font-size: 12px; white-space: nowrap;
+}
+.dock button:hover { background: var(--line); }
+.dock .glyph { width: 34px; height: 34px; }
+.dock .minimized .glyph { opacity: 0.45; }
+
+/* Touch screens can't hover, so the dock stays visible. */
+@media (hover: none), (max-width: 700px) {
+  .dock-zone, .dock-zone:hover, .dock-zone:focus-within { height: 88px; pointer-events: none; }
+  .dock { translate: -50% 0; bottom: 4px; pointer-events: auto; }
+  .dock-zone::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .dock { transition: none; } }
