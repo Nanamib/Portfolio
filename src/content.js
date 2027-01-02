@@ -6,7 +6,7 @@ export const profile = {
   email: "ncb996@eid.utexas.edu",
   github: "https://github.com/Nanamib",
   linkedin: "https://www.linkedin.com/in/nanami-buchanan",
-  resume: "",
+  resume: "/resume.pdf",
 };
 
 export const projects = [
