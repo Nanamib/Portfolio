@@ -1,9 +1,9 @@
-// Puts it together: menu bar, icons, windows.
 import { useState } from "react";
 import { apps } from "./apps";
 import { profile } from "./content";
 import AppWindow from "./AppWindow";
 import Clock from "./Clock";
+import Dock from "./Dock";
 import { useWindows } from "./useWindows";
 
 export default function App() {
@@ -52,6 +52,8 @@ export default function App() {
           );
         })}
       </main>
+
+      <Dock windows={windows} open={open} />
     </div>
   );
 }
