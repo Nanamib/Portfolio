@@ -1,14 +1,19 @@
 // The window frame, including dragging.
 import { useEffect, useRef } from "react";
+import ResizeHandles from "./ResizeHandles";
 
 export default function AppWindow({ win, app, onFocus, onClose, onUpdate, children }) {
-  const { title, width, height } = app;
+  const { title } = app;
+  const resized = win.width !== undefined;
+  const size = resized
+    ? { width: win.width, height: win.height, maxWidth: "none", maxHeight: "none" }
+    : { width: app.width, height: app.height };
   const grab = useRef(null); // where on the title bar the pointer grabbed
 
   const frame = useRef(null);
 
-  // Clicks inside an iframe never reach React
-  //  The page losing focus to an iframe in this window is how we know to bring the window forward
+  // Clicks inside an iframe never reach React. The page losing focus to an
+  // iframe in this window is how we know to bring the window forward.
   useEffect(() => {
     const onBlur = () => {
       if (frame.current.contains(document.activeElement)) onFocus();
@@ -37,7 +42,7 @@ export default function AppWindow({ win, app, onFocus, onClose, onUpdate, childr
     <section
       ref={frame}
       className={`window ${win.maximized ? "maximized" : ""}`}
-      style={{ left: win.x, top: win.y, zIndex: win.z, width, height }}
+      style={{ left: win.x, top: win.y, zIndex: win.z, ...size }}
       hidden={win.minimized}
       aria-label={title}
       onPointerDown={onFocus}
@@ -61,6 +66,7 @@ export default function AppWindow({ win, app, onFocus, onClose, onUpdate, childr
         <span>{title}</span>
       </header>
       <div className="content">{children}</div>
+      {!win.maximized && <ResizeHandles frame={frame} onUpdate={onUpdate} />}
     </section>
   );
 }

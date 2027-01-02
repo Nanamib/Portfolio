@@ -1,0 +1,24 @@
+/* Invisible strips along each edge, with squares in the corners.
+   They reach 5px outside the window so they're easy to grab. */
+.resize { position: absolute; z-index: 1; touch-action: none; }
+.resize-n { inset: -5px 0 auto; height: 8px; cursor: ns-resize; }
+.resize-s { inset: auto 0 -5px; height: 9px; cursor: ns-resize; }
+.resize-e { inset: 0 -5px 0 auto; width: 9px; cursor: ew-resize; }
+.resize-w { inset: 0 auto 0 -5px; width: 9px; cursor: ew-resize; }
+.resize-ne { inset: -5px -5px auto auto; width: 16px; height: 16px; cursor: nesw-resize; }
+.resize-nw { inset: -5px auto auto -5px; width: 16px; height: 16px; cursor: nwse-resize; }
+.resize-se { inset: auto -5px -5px auto; width: 20px; height: 20px; cursor: nwse-resize; }
+.resize-sw { inset: auto auto -5px -5px; width: 18px; height: 18px; cursor: nesw-resize; }
+
+/* The window used to hide anything outside it. Now its two halves
+   round their own corners, so the strips can stick out. */
+section.window { overflow: visible; }
+.window .titlebar { border-radius: 11px 11px 0 0; }
+.window .content { border-radius: 0 0 11px 11px; }
+.window.maximized .titlebar, .window.maximized .content { border-radius: 0; }
+
+/* Phones show every window full screen, so there's nothing to resize. */
+@media (max-width: 700px) {
+  .resize { display: none; }
+  .window .titlebar, .window .content { border-radius: 0; }
+}
