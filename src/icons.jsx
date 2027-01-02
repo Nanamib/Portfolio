@@ -51,3 +51,17 @@ export function TrashIcon() {
     </Svg>
   );
 }
+
+export function TurtleIcon() {
+  return (
+    <Svg>
+      <g fill="var(--icon-dark)">
+        <circle cx="53" cy="33" r="8" />
+        <rect x="13" y="40" width="11" height="14" rx="5" />
+        <rect x="36" y="40" width="11" height="14" rx="5" />
+      </g>
+      <path d="M6 44a24 27 0 0 1 48 0z" fill="var(--icon-mint)" />
+      <path d="M21 42l4-11h10l4 11M25 31l-5-6M35 31l5-6" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
